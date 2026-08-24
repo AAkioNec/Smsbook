@@ -35,4 +35,8 @@ class TransactionRepository(private val dao: TransactionDao) {
     fun observeCards(): Flow<List<CardInfo>> = dao.observeCards()
 
     fun observeCount(): Flow<Int> = dao.observeCount()
+
+    fun observeModifiedCount(): Flow<Int> = dao.observeModifiedCount()
+
+    fun observeUnmodifiedCount(): Flow<Int> = dao.observeUnmodifiedCount()
 }

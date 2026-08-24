@@ -65,4 +65,10 @@ interface TransactionDao {
 
     @Query("SELECT COUNT(*) FROM transactions WHERE isDeleted = 0")
     fun observeCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE isDeleted = 0 AND remark != ''")
+    fun observeModifiedCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE isDeleted = 0 AND remark = ''")
+    fun observeUnmodifiedCount(): Flow<Int>
 }

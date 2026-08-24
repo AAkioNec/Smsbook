@@ -27,6 +27,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     val pendingCount: StateFlow<Int> = app.database.unparsedSmsDao().observeCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
+    val modifiedCount: StateFlow<Int> = app.transactionRepository.observeModifiedCount()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    val unmodifiedCount: StateFlow<Int> = app.transactionRepository.observeUnmodifiedCount()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
     private val monthRange = DateRange.thisMonth(LocalDate.now())
     val monthSummary: StateFlow<Summary> = app.transactionRepository
         .observeBetween(monthRange.first, monthRange.second)

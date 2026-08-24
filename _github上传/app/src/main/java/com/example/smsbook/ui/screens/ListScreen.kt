@@ -37,6 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.smsbook.category.RemarkCatalog
 import com.example.smsbook.data.db.CardInfo
 import com.example.smsbook.data.entity.TransactionEntity
+import com.example.smsbook.stats.Summary
 import com.example.smsbook.ui.components.RangeSelector
 import com.example.smsbook.ui.theme.ExpenseRed
 import com.example.smsbook.ui.theme.IncomeGreen
@@ -46,14 +47,15 @@ import com.example.smsbook.ui.viewmodel.ListViewModel
 import com.example.smsbook.util.Formatters
 
 @Composable
-fun ListScreen() {
-    val vm: ListViewModel = viewModel()
+fun ListScreen(vm: ListViewModel) {
     val transactions by vm.transactions.collectAsState()
     val cards by vm.cards.collectAsState()
     val rangeType by vm.rangeType.collectAsState()
     val customStart by vm.customStart.collectAsState()
     val customEnd by vm.customEnd.collectAsState()
     val selectedCards by vm.selectedCards.collectAsState()
+    val remarkFilter by vm.remarkFilter.collectAsState()
+    val summary by vm.remarkSummary.collectAsState()
 
     var editing by remember { mutableStateOf<TransactionEntity?>(null) }
 
@@ -65,6 +67,8 @@ fun ListScreen() {
     ) {
         Text("账单明细", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         RangeSelector(rangeType, customStart, customEnd, vm::selectRange, vm::setCustomRange)
+        RemarkFilterRow(remarkFilter, vm::toggleRemarkFilter)
+        TotalSummaryRow(summary)
         CardFilterRow(cards, selectedCards, vm::toggleCard, vm::clearCards)
         TableHeader()
 
@@ -251,5 +255,45 @@ private fun DetailRow(label: String, value: String) {
             modifier = Modifier.width(96.dp)
         )
         Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun RemarkFilterRow(
+    selected: Boolean?,
+    onToggle: (Boolean) -> Unit
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = selected == true,
+            onClick = { onToggle(true) },
+            label = { Text("已修改") }
+        )
+        FilterChip(
+            selected = selected == false,
+            onClick = { onToggle(false) },
+            label = { Text("未修改") }
+        )
+    }
+}
+
+@Composable
+private fun TotalSummaryRow(summary: Summary) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            "支出 -${Formatters.yuan(summary.expenseCents)} 元",
+            style = MaterialTheme.typography.titleMedium,
+            color = ExpenseRed,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            "收入 +${Formatters.yuan(summary.incomeCents)} 元",
+            style = MaterialTheme.typography.titleMedium,
+            color = IncomeGreen,
+            fontWeight = FontWeight.Bold
+        )
     }
 }

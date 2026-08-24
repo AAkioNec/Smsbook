@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -41,6 +42,7 @@ import com.example.smsbook.ui.screens.ReviewScreen
 import com.example.smsbook.ui.screens.SettingsScreen
 import com.example.smsbook.ui.screens.StatsScreen
 import com.example.smsbook.ui.theme.SmsBookTheme
+import com.example.smsbook.ui.viewmodel.ListViewModel
 
 private data class BottomNavItem(val route: String, val label: String, val icon: ImageVector)
 
@@ -67,6 +69,7 @@ class MainActivity : ComponentActivity() {
 private fun AppRoot() {
     val navController = rememberNavController()
     val context = LocalContext.current
+    val listViewModel: ListViewModel = viewModel()
 
     var hasSmsPermission by remember {
         mutableStateOf(
@@ -113,10 +116,26 @@ private fun AppRoot() {
                 HomeScreen(
                     hasSmsPermission = hasSmsPermission,
                     onRequestPermission = { permissionLauncher.launch(Manifest.permission.READ_SMS) },
-                    onOpenReview = { navController.navigate("review") }
+                    onOpenReview = { navController.navigate("review") },
+                    onOpenModified = {
+                        listViewModel.setRemarkFilter(true)
+                        navController.navigate("list") {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onOpenUnmodified = {
+                        listViewModel.setRemarkFilter(false)
+                        navController.navigate("list") {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
                 )
             }
-            composable("list") { ListScreen() }
+            composable("list") { ListScreen(listViewModel) }
             composable("stats") { StatsScreen() }
             composable("export") { ExportScreen() }
             composable("review") { ReviewScreen(onBack = { navController.popBackStack() }) }

@@ -37,13 +37,17 @@ import com.example.smsbook.util.Formatters
 fun HomeScreen(
     hasSmsPermission: Boolean,
     onRequestPermission: () -> Unit,
-    onOpenReview: () -> Unit
+    onOpenReview: () -> Unit,
+    onOpenModified: () -> Unit,
+    onOpenUnmodified: () -> Unit
 ) {
     val vm: HomeViewModel = viewModel()
     val running by vm.running.collectAsState()
     val monthSummary by vm.monthSummary.collectAsState()
     val totalCount by vm.totalCount.collectAsState()
     val pendingCount by vm.pendingCount.collectAsState()
+    val modifiedCount by vm.modifiedCount.collectAsState()
+    val unmodifiedCount by vm.unmodifiedCount.collectAsState()
     val lastResult by vm.lastResult.collectAsState()
 
     Column(
@@ -129,6 +133,11 @@ fun HomeScreen(
                 }
             }
         }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ClickableStatCard("已修改账单", modifiedCount, PrimaryBlue, onOpenModified, Modifier.weight(1f))
+            ClickableStatCard("待修改账单", unmodifiedCount, PendingGray, onOpenUnmodified, Modifier.weight(1f))
+        }
     }
 }
 
@@ -154,6 +163,30 @@ private fun StatCard(
                 color = color,
                 fontWeight = FontWeight.Bold
             )
+        }
+    }
+}
+
+@Composable
+private fun ClickableStatCard(
+    title: String,
+    count: Int,
+    color: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(modifier = modifier.clickable(onClick = onClick)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                "$count",
+                style = MaterialTheme.typography.headlineSmall,
+                color = color,
+                fontWeight = FontWeight.Bold
+            )
+            Text(title, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

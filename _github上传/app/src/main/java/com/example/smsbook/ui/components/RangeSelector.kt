@@ -1,13 +1,12 @@
 package com.example.smsbook.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,20 +36,20 @@ fun RangeSelector(
 ) {
     var showStart by remember { mutableStateOf(false) }
     var showEnd by remember { mutableStateOf(false) }
+    var menuExpanded by remember { mutableStateOf(false) }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            RangeType.entries.forEach { rt ->
-                FilterChip(
-                    selected = rangeType == rt,
-                    onClick = { onSelect(rt) },
-                    label = { Text(rt.label) }
-                )
+        Box {
+            OutlinedButton(onClick = { menuExpanded = true }) {
+                Text(rangeType.label)
+            }
+            DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                RangeType.entries.forEach { rt ->
+                    DropdownMenuItem(
+                        text = { Text(rt.label) },
+                        onClick = { onSelect(rt); menuExpanded = false }
+                    )
+                }
             }
         }
 
